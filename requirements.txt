@@ -1,0 +1,32 @@
+# Core Dependencies
+tensorflow==2.10.0
+numpy==1.24.3
+opencv-python==4.8.0.74
+Pillow==10.0.0
+matplotlib==3.7.1
+
+# Deep Learning
+torch==2.0.0
+torchvision==0.15.0
+
+# Object Detection
+lxml==4.9.2
+Cython==0.29.36
+protobuf==3.20.3
+
+# OCR and Text-to-Speech
+pytesseract==0.3.10
+gtts==2.3.2
+pyttsx3==2.90
+
+# Web Framework (for backend)
+flask==2.3.0
+flask-cors==4.0.0
+
+# Utilities
+six==1.16.0
+python-engineio==4.5.1
+
+# Optional (for development)
+jupyter==1.0.0
+notebook==6.5.4

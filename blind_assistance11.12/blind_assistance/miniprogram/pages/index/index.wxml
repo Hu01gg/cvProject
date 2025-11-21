@@ -1,0 +1,53 @@
+<view class="page">
+  <camera id="camera" device-position="{{facing}}" flash="off" style="width:100%;height:900rpx;"></camera>
+  
+  <!-- 隐藏的canvas用于视频帧转换 -->
+  <canvas type="2d" id="tempCanvas" style="position:absolute;left:-9999px;width:1px;height:1px;"></canvas>
+
+  <!-- 服务器状态指示器 -->
+  <view class="server-status {{serverStatus === '已连接' ? 'connected' : 'disconnected'}}">
+    <text>后端: {{serverStatus}}</text>
+  </view>
+
+  <!-- 当前模式显示 -->
+  <view class="mode-indicator">
+    <text wx:if="{{currentMode === 'text'}}">📝 文字识别模式</text>
+    <text wx:elif="{{currentMode === 'object'}}">🎯 物体检测模式</text>
+    <text wx:else>🏠 场景识别模式</text>
+    <text wx:if="{{isStreamMode}}" class="stream-badge">🎥 视频流模式</text>
+    <text wx:if="{{ttsOn}}" class="tts-badge">🔊 智能语音</text>
+  </view>
+
+  <!-- 视频流优势提示 -->
+  <view class="camera-tip" wx:if="{{!isStreamMode}}" style="padding:10rpx 20rpx;background:#e7f3ff;color:#0066cc;font-size:24rpx;text-align:center;margin:10rpx;">
+    <text>💡 推荐使用"开启视频流"：实时视频帧分析，完全无拍照声音！</text>
+  </view>
+
+  <view class="controls">
+    <button bindtap="onCapture" bindtouchstart="announceButton" data-name="拍照识别" class="capture-btn" disabled="{{isStreamMode}}">拍照识别</button>
+    <button bindtap="toggleStreamMode" bindtouchstart="announceButton" data-name="{{isStreamMode ? '停止视频流' : '开启视频流'}}" class="stream-btn {{isStreamMode ? 'active' : ''}}">
+      {{isStreamMode ? '停止视频流' : '开启视频流'}}
+    </button>
+    <button bindtap="switchCamera" bindtouchstart="announceButton" data-name="切换摄像头" class="switch-btn">切换摄像头</button>
+    <button bindtap="switchMode" bindtouchstart="announceButton" data-name="切换模式" class="mode-btn">切换模式</button>
+    <button bindtap="toggleTTS" bindtouchstart="announceButton" data-name="{{ttsOn ? '关闭语音' : '开启语音'}}" class="tts-btn {{ttsOn ? 'active' : ''}}">
+      {{ttsOn ? '🔊 关闭语音' : '🔇 开启语音'}}
+    </button>
+    <button bindtap="adjustSpeed" bindtouchstart="announceButton" data-name="调节语速" class="speed-btn">
+      ⚡ {{speechSpeed}}x
+    </button>
+  </view>
+
+  <!-- 视频流设置 -->
+  <view class="stream-settings" wx:if="{{isStreamMode}}">
+    <text>📊 帧处理间隔: {{streamInterval/1000}}秒 | 🎬 实时视频流（无拍照）</text>
+    <slider min="300" max="3000" step="100" value="{{streamInterval}}" bindchange="onIntervalChange" show-value/>
+    <text style="font-size:22rpx;color:#666;margin-top:10rpx;">💡 使用CameraFrame实时分析，播报时智能暂停</text>
+  </view>
+
+  <view class="result">
+    <text class="result-title">识别结果：</text>
+    <text class="result-content">{{lastResult || '暂无结果'}}</text>
+    <text class="result-time" wx:if="{{lastUpdateTime}}">更新时间: {{lastUpdateTime}}</text>
+  </view>
+</view>

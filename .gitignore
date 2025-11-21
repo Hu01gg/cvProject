@@ -1,0 +1,109 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environment
+venv/
+ENV/
+env/
+.venv
+
+# Conda
+.conda/
+*.conda
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb
+
+# TensorFlow
+*.ckpt
+*.ckpt.*
+checkpoint
+events.out.tfevents.*
+*.pb
+*.pbtxt
+graph.pbtxt
+
+# Model files (large files)
+*.h5
+*.hdf5
+*.tar.gz
+*.zip
+*.pth
+*.pth.tar
+*.onnx
+*.tflite
+*.mlmodel
+
+# Specific model directories
+ssd_mobilenet_*/
+faster_rcnn_*/
+mask_rcnn_*/
+resnet*/
+inception*/
+efficientdet*/
+
+# Downloaded models
+resnet18_places365.pth.tar
+
+# Output files
+OUTPUT FILES/
+TESTING RESULTS/
+*.log
+*.txt.bak
+
+# Test images and videos
+test_images/*.jpg
+test_images/*.png
+test_images/*.mp4
+samples/output/
+
+# Temporary files
+*.tmp
+*.temp
+temp/
+tmp/
+
+# Data files
+*.csv
+*.json.bak
+*.pkl
+*.pickle
+
+# OS files
+Thumbs.db
+desktop.ini
+
+# Project specific
+METHODOLOGY USED/
+blind_assistance11.12/project.private.config.json

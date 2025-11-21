@@ -1,0 +1,267 @@
+# -*- coding: utf-8 -*-
+"""
+OCR 文字识别模块 - Tesseract OCR
+支持中文和英文文字识别，带乱码过滤
+"""
+import cv2
+import numpy as np
+import pytesseract
+import os
+import re
+
+class OCRDetector:
+    """
+    Tesseract OCR 文字识别器
+    支持中文简体 + 英文
+    """
+    
+    def __init__(self):
+        """初始化 OCR 引擎"""
+        print("📝 正在加载 Tesseract OCR 引擎...")
+        
+        # 自动检测 Tesseract 安装路径（Windows）
+        tesseract_paths = [
+            r'C:\Program Files\Tesseract-OCR\tesseract.exe',
+            r'C:\Program Files (x86)\Tesseract-OCR\tesseract.exe',
+            os.path.expanduser(r'~\AppData\Local\Programs\Tesseract-OCR\tesseract.exe'),
+        ]
+        
+        tesseract_found = False
+        for path in tesseract_paths:
+            if os.path.exists(path):
+                pytesseract.pytesseract.tesseract_cmd = path
+                tesseract_found = True
+                print(f"   Tesseract 路径: {path}")
+                break
+        
+        if not tesseract_found:
+            raise FileNotFoundError(
+                "未找到 Tesseract OCR！\n"
+                "请从以下地址下载并安装:\n"
+                "https://github.com/UB-Mannheim/tesseract/wiki\n"
+                "安装时请选择中文语言包（chi_sim）"
+            )
+        
+        # 测试 Tesseract 是否可用
+        try:
+            version = pytesseract.get_tesseract_version()
+            print(f"   Tesseract 版本: {version}")
+        except Exception as e:
+            raise RuntimeError(f"Tesseract 初始化失败: {e}")
+        
+        print("✅ OCR 引擎加载完成")
+    
+    def is_valid_char(self, char):
+        """
+        判断字符是否有效（非乱码）
+        
+        Args:
+            char: 单个字符
+            
+        Returns:
+            bool: True表示有效字符
+        """
+        # 允许的字符类型：
+        # 1. 中文字符 (包括中文标点)
+        # 2. 英文字母
+        # 3. 数字
+        # 4. 常用标点符号
+        # 5. 空格和换行
+        
+        if char in ' \n\t':
+            return True
+        
+        # Unicode 范围判断
+        code = ord(char)
+        
+        # 中文字符 (CJK统一汉字)
+        if 0x4E00 <= code <= 0x9FFF:
+            return True
+        
+        # 中文标点符号
+        if 0x3000 <= code <= 0x303F:
+            return True
+        
+        # 英文字母和数字
+        if char.isalnum():
+            return True
+        
+        # 常用英文标点
+        if char in '.,;:!?-()[]{}"\'/\\@#$%^&*+=_~`|<>，。；：！？、''""（）【】《》':
+            return True
+        
+        return False
+    
+    def filter_gibberish(self, text, min_confidence_char_ratio=0.5):
+        """
+        过滤乱码，只保留有效文字（宽松模式）
+        
+        Args:
+            text: 原始识别文本
+            min_confidence_char_ratio: 有效字符最低比例（降低到50%）
+            
+        Returns:
+            str: 过滤后的文本
+        """
+        if not text:
+            return ""
+        
+        # 直接过滤掉无效字符，不按行处理
+        valid_text = ''.join(c for c in text if self.is_valid_char(c))
+        
+        # 如果有效字符太少，返回空
+        if not valid_text or len(valid_text) < 1:
+            return ""
+        
+        # 清理多余空格
+        cleaned = ' '.join(valid_text.split())
+        
+        return cleaned
+    
+    def preprocess_image(self, image):
+        """
+        图像预处理（极致优化版）
+        
+        Args:
+            image: OpenCV 格式的图片
+            
+        Returns:
+            np.ndarray: 最佳预处理图像
+        """
+        # 1. 极致放大（5倍）- 小字也能识别
+        scale = 5.0
+        width = int(image.shape[1] * scale)
+        height = int(image.shape[0] * scale)
+        enlarged = cv2.resize(image, (width, height), interpolation=cv2.INTER_CUBIC)
+        
+        # 2. 转灰度
+        gray = cv2.cvtColor(enlarged, cv2.COLOR_BGR2GRAY)
+        
+        # 3. 简单高斯降噪
+        denoised = cv2.GaussianBlur(gray, (5, 5), 0)
+        
+        # 4. 超强对比度增强
+        clahe = cv2.createCLAHE(clipLimit=4.0, tileGridSize=(8, 8))
+        enhanced = clahe.apply(denoised)
+        
+        # 5. 二值化（黑字白底）
+        _, binary = cv2.threshold(enhanced, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+        
+        return binary
+    
+    def recognize(self, image):
+        """
+        识别图片中的文字
+        
+        Args:
+            image: PIL Image (RGB) 或 OpenCV (numpy.ndarray, BGR)
+            
+        Returns:
+            dict: {
+                'text': 识别的文字,
+                'confidence': 平均置信度,
+                'method': 使用的最佳方法
+            }
+        """
+        # 转换为 OpenCV 格式
+        if not isinstance(image, np.ndarray):
+            # PIL Image 转 OpenCV (BGR)
+            from PIL import Image
+            if isinstance(image, Image.Image):
+                image_rgb = np.array(image)
+                image = cv2.cvtColor(image_rgb, cv2.COLOR_RGB2BGR)
+            else:
+                raise ValueError("image must be PIL Image or numpy.ndarray")
+        
+        # 图像预处理 - 统一使用最佳方法
+        preprocessed = self.preprocess_image(image)
+        
+        # 简化策略：使用最适合中文的配置
+        # 使用 image_to_data 获取详细信息
+        try:
+            # 先尝试纯中文识别
+            data = pytesseract.image_to_data(
+                preprocessed, 
+                lang='chi_sim',  # 只用中文
+                config='--oem 3 --psm 7',  # PSM 7: 单行文本
+                output_type=pytesseract.Output.DICT
+            )
+            
+            # 提取有效文字
+            valid_words_chi = []
+            for i, text in enumerate(data['text']):
+                conf = int(data['conf'][i])
+                if conf > 20 and text.strip():  # 更宽松的阈值
+                    valid_words_chi.append(text.strip())
+            
+            # 如果中文识别有结果，用中文的
+            if valid_words_chi:
+                full_text = ''.join(valid_words_chi)
+                filtered_text = self.filter_gibberish(full_text, min_confidence_char_ratio=0.4)
+                
+                if filtered_text and len(filtered_text) >= 1:
+                    confidences = [int(data['conf'][i]) for i in range(len(data['text'])) 
+                                  if data['text'][i].strip() and int(data['conf'][i]) > 20]
+                    avg_conf = sum(confidences) / len(confidences) if confidences else 0
+                    
+                    return {
+                        'text': filtered_text,
+                        'confidence': avg_conf,
+                        'method': 'chi_sim'
+                    }
+            
+            # 如果中文识别失败，尝试中英文混合
+            data = pytesseract.image_to_data(
+                preprocessed, 
+                lang='chi_sim+eng',
+                config='--oem 3 --psm 6',
+                output_type=pytesseract.Output.DICT
+            )
+            
+            # 提取有效文字
+            valid_words = []
+            for i, text in enumerate(data['text']):
+                conf = int(data['conf'][i])
+                if conf > 25 and text.strip():
+                    cleaned_text = text.strip()
+                    if any(self.is_valid_char(c) for c in cleaned_text):
+                        valid_words.append(cleaned_text)
+            
+            if not valid_words:
+                return {
+                    'text': '未识别到文字',
+                    'confidence': 0,
+                    'method': 'none'
+                }
+            
+            # 组合文字
+            full_text = ''.join(valid_words)
+            
+            # 宽松的乱码过滤
+            filtered_text = self.filter_gibberish(full_text, min_confidence_char_ratio=0.4)
+            
+            if not filtered_text or len(filtered_text) < 1:
+                return {
+                    'text': '未识别到有效文字',
+                    'confidence': 0,
+                    'method': 'filtered'
+                }
+            
+            # 计算平均置信度
+            confidences = [int(data['conf'][i]) for i in range(len(data['text'])) 
+                          if data['text'][i].strip() and int(data['conf'][i]) > 25]
+            avg_conf = sum(confidences) / len(confidences) if confidences else 0
+            
+            return {
+                'text': filtered_text,
+                'confidence': avg_conf,
+                'method': 'mixed'
+            }
+            
+        except Exception as e:
+            print(f"   OCR识别失败: {e}")
+            return {
+                'text': '识别失败',
+                'confidence': 0,
+                'method': 'error'
+            }

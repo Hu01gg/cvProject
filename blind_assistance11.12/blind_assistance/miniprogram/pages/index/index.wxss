@@ -1,0 +1,210 @@
+.page {
+  padding: 20rpx;
+  background: #f6f6f6;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* 服务器状态指示器 */
+.server-status {
+  position: absolute;
+  top: 20rpx;
+  right: 20rpx;
+  padding: 10rpx 20rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+  z-index: 100;
+}
+
+.server-status.connected {
+  background: #4CAF50;
+  color: white;
+}
+
+.server-status.disconnected {
+  background: #f44336;
+  color: white;
+}
+
+/* 模式指示器 */
+.mode-indicator {
+  position: absolute;
+  top: 20rpx;
+  left: 20rpx;
+  padding: 15rpx 25rpx;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  border-radius: 25rpx;
+  font-size: 30rpx;
+  font-weight: bold;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.3);
+  transition: all 0.3s ease;
+  animation: mode-appear 0.3s ease;
+}
+
+@keyframes mode-appear {
+  0% { transform: scale(0.8); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.stream-badge {
+  font-size: 22rpx;
+  background: #ff6b6b;
+  padding: 4rpx 12rpx;
+  border-radius: 10rpx;
+  margin-top: 5rpx;
+  animation: pulse 2s infinite;
+}
+
+.tts-badge {
+  font-size: 22rpx;
+  background: #4CAF50;
+  padding: 4rpx 12rpx;
+  border-radius: 10rpx;
+  margin-top: 5rpx;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.controls {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 20rpx;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.capture-btn, .switch-btn, .mode-btn, .stream-btn, .tts-btn, .speed-btn {
+  background-color: #ffffff;
+  border-radius: 10rpx;
+  padding: 20rpx 40rpx;
+  font-weight: bold;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.1);
+  flex: 1;
+  min-width: 200rpx;
+}
+
+.capture-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.capture-btn[disabled] {
+  background: #cccccc;
+  color: #666666;
+}
+
+.stream-btn {
+  background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+  color: white;
+}
+
+.stream-btn.active {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+  animation: pulse-btn 1.5s infinite;
+}
+
+@keyframes pulse-btn {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.mode-btn {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  color: white;
+  transition: all 0.2s ease;
+}
+
+.mode-btn:active {
+  transform: scale(0.95);
+  box-shadow: 0 1rpx 4rpx rgba(0,0,0,0.2);
+}
+
+.tts-btn {
+  background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+  color: #333;
+  transition: all 0.2s ease;
+}
+
+.tts-btn.active {
+  background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+  color: white;
+  animation: pulse-btn 1.5s infinite;
+}
+
+.tts-btn:active {
+  transform: scale(0.95);
+}
+
+.speed-btn {
+  background: linear-gradient(135deg, #ffa500 0%, #ff6347 100%);
+  color: white;
+  font-size: 28rpx;
+  font-weight: bold;
+  transition: all 0.2s ease;
+}
+
+.speed-btn:active {
+  transform: scale(0.95);
+  box-shadow: 0 1rpx 4rpx rgba(255, 99, 71, 0.3);
+}
+
+/* 视频流设置 */
+.stream-settings {
+  margin-top: 20rpx;
+  padding: 20rpx;
+  background: #fff;
+  border-radius: 10rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.1);
+}
+
+.stream-settings text {
+  font-size: 26rpx;
+  color: #333;
+  display: block;
+  margin-bottom: 10rpx;
+}
+
+.stream-settings slider {
+  width: 100%;
+}
+
+.result {
+  margin-top: 30rpx;
+  background: #fff;
+  padding: 20rpx;
+  border-radius: 10rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.1);
+}
+
+.result-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+  display: block;
+  margin-bottom: 10rpx;
+}
+
+.result-content {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.result-time {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #999;
+  text-align: right;
+}
